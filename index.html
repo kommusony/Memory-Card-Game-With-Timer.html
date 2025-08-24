@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Card Game With Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f9fa;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #timer {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background-color: #007bff;
+      color: white;
+      font-size: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 10px;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+
+    .card.flipped {
+      background-color: #ffffff;
+      color: #000000;
+      cursor: default;
+    }
+
+    .card.matched {
+      background-color: #28a745;
+      color: white;
+      cursor: default;
+    }
+
+    #message {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <h1>Memory Card Game</h1>
+  <div id="timer">Time: 0s</div>
+  <div class="game-board" id="game-board"></div>
+  <p id="message"></p>
+
+  <script>
+    const emojis = ["🍎", "🍌", "🍇", "🍉", "🍓", "🍍", "🥝", "🍒"];
+    let cards = [...emojis, ...emojis];
+    cards = cards.sort(() => Math.random() - 0.5);
+
+    const board = document.getElementById("game-board");
+    const timerDisplay = document.getElementById("timer");
+    const message = document.getElementById("message");
+
+    let flippedCards = [];
+    let matchedCount = 0;
+    let time = 0;
+    let timerInterval = setInterval(() => {
+      time++;
+      timerDisplay.textContent = `Time: ${time}s`;
+    }, 1000);
+
+    function createCard(emoji, index) {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.dataset.emoji = emoji;
+      card.dataset.index = index;
+      card.textContent = "?";
+
+      card.addEventListener("click", () => {
+        if (
+          card.classList.contains("flipped") ||
+          card.classList.contains("matched") ||
+          flippedCards.length === 2
+        ) {
+          return;
+        }
+
+        card.classList.add("flipped");
+        card.textContent = emoji;
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+          checkMatch();
+        }
+      });
+
+      return card;
+    }
+
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      const isMatch = card1.dataset.emoji === card2.dataset.emoji;
+
+      if (isMatch) {
+        card1.classList.add("matched");
+        card2.classList.add("matched");
+        matchedCount += 2;
+        flippedCards = [];
+
+        if (matchedCount === cards.length) {
+          clearInterval(timerInterval);
+          message.textContent = `🎉 You win! Time: ${time}s`;
+        }
+      } else {
+        setTimeout(() => {
+          card1.classList.remove("flipped");
+          card2.classList.remove("flipped");
+          card1.textContent = "❓";
+          card2.textContent = "❓";
+          flippedCards = [];
+        }, 1000);
+      }
+    }
+
+    function initGame() {
+      cards.forEach((emoji, index) => {
+        const card = createCard(emoji, index);
+        board.appendChild(card);
+      });
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
